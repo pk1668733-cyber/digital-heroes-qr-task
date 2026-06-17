@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QR Code Generator — Digital Heroes</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    }
+  </script>
+  <style>
+    :root {
+      --primary: #1A1D20;
+      --accent: #0D6EFD;
+      --bg: #F5F7FA;
+      --card-bg: rgba(255,255,255,0.92);
+    }
+    body {
+      background: var(--bg);
+      font-family: 'Inter', system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .glass-card {
+      background: var(--card-bg);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255,255,255,0.6);
+      box-shadow: 0 12px 24px rgba(0,0,0,0.06), 0 24px 48px rgba(0,0,0,0.04);
+    }
+    .input-field {
+      transition: border-color 150ms ease, box-shadow 150ms ease;
+    }
+    .input-field:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(13,110,253,0.12);
+      outline: none;
+    }
+    .qr-reveal {
+      opacity: 0;
+      transform: translateY(8px) scale(0.96);
+      transition: opacity 350ms ease, transform 350ms ease;
+    }
+    .qr-reveal.visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+    .hero-link {
+      position: relative;
+      overflow: hidden;
+    }
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .float-icon {
+      animation: float 3s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center px-4 py-8">
+
+  <!-- Developer Info Header -->
+  <header class="text-center mb-6">
+    <p class="text-sm text-slate-500 tracking-wide">
+      Developer: <span class="font-medium text-slate-700">PawanKumar</span>
+    </p>
+    <p class="text-sm text-slate-500 tracking-wide mt-0.5">
+      Email: <a href="mailto:pk1668733@gmail.com" class="font-medium text-slate-700 hover:text-blue-600 transition-colors duration-150">pk1668733@gmail.com</a>
+    </p>
+  </header>
+
+  <!-- Main Card -->
+  <main class="w-full max-w-md">
+    <div class="glass-card rounded-2xl p-6 md:p-8">
+
+      <!-- Title -->
+      <div class="text-center mb-6">
+        <div class="float-icon inline-flex items-center justify-center w-12 h-12 rounded-xl bg-blue-50 text-blue-600 mb-3">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="5" height="5" x="3" y="3" rx="1"/><rect width="5" height="5" x="16" y="3" rx="1"/><rect width="5" height="5" x="3" y="16" rx="1"/><path d="M21 16h-3a2 2 0 0 0-2 2v3"/><path d="M21 21v.01"/><path d="M12 7v3a2 2 0 0 0 2 2h3"/><path d="M7 12h.01"/></svg>
+        </div>
+        <h1 class="text-xl md:text-2xl font-semibold text-slate-800 tracking-tight">QR Code Generator</h1>
+        <p class="text-sm text-slate-500 mt-1.5">Enter a URL or text to generate a QR code instantly</p>
+      </div>
+
+      <!-- Input Area -->
+      <div class="mb-4">
+        <label for="qrInput" class="block text-xs font-medium text-slate-500 mb-1.5 uppercase tracking-wider">Content</label>
+        <input
+          id="qrInput"
+          type="text"
+          placeholder="https://example.com or any text..."
+          class="input-field w-full px-4 py-3 rounded-lg bg-slate-50 border border-slate-200 text-sm text-slate-800 placeholder:text-slate-400"
+          autocomplete="off"
+        />
+      </div>
+
+      <!-- Error Message -->
+      <div id="errorMsg" class="hidden mb-4 px-3 py-2 rounded-lg bg-red-50 border border-red-100 text-xs text-red-600 flex items-center gap-2">
+        <span id="errorText">Please enter some content</span>
+      </div>
+
+      <!-- Generate Button -->
+      <button
+        id="generateBtn"
+        class="w-full py-3 px-4 rounded-lg bg-blue-600 hover:bg-blue-700 active:scale-[0.98] transition-all text-white text-sm font-medium flex items-center justify-center gap-2"
+      >
+        Generate QR Code
+      </button>
+
+      <!-- QR Display Area -->
+      <div id="qrContainer" class="hidden mt-6 flex flex-col items-center">
+        <div class="relative rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+          <img id="qrImage" src="" alt="QR Code" class="w-[200px] h-[200px]" crossorigin="anonymous" />
+        </div>
+        <button
+          id="downloadBtn"
+          class="mt-4 inline-flex items-center gap-2 px-5 py-2.5 rounded-lg border border-slate-200 text-sm font-medium text-slate-700 bg-white hover:text-blue-600 transition-colors"
+        >
+          Download QR Code
+        </button>
+      </div>
+
+      <!-- Empty Placeholder State -->
+      <div id="emptyState" class="mt-6 text-center py-8 rounded-xl border-2 border-dashed border-slate-200 bg-slate-50/50">
+        <p class="text-xs text-slate-400">Your QR code will appear here</p>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Footer: External Link Button -->
+  <footer class="mt-6 text-center">
+    <a
+      href="https://digitalheroesco.com"
+      target="_blank"
+      rel="noopener noreferrer"
+      class="hero-link inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-slate-900 text-white text-sm font-medium hover:bg-slate-800 transition-colors shadow-lg"
+    >
+      Built for Digital Heroes
+    </a>
+    <p class="text-xs text-slate-400 mt-4">Developer: <span class="font-medium text-slate-500">PawanKumar</span> · Email: <a href="mailto:pk1668733@gmail.com" class="font-medium text-slate-500 hover:text-blue-600 transition-colors duration-150">pk1668733@gmail.com</a></p>
+  </footer>
+
+  <script>
+    (function() {
+      const input = document.getElementById('qrInput');
+      const generateBtn = document.getElementById('generateBtn');
+      const downloadBtn = document.getElementById('downloadBtn');
+      const qrContainer = document.getElementById('qrContainer');
+      const emptyState = document.getElementById('emptyState');
+      const qrImage = document.getElementById('qrImage');
+      const errorMsg = document.getElementById('errorMsg');
+
+      function generateQR() {
+        const text = input.value.trim();
+        errorMsg.classList.add('hidden');
+
+        if (!text) {
+          errorMsg.classList.remove('hidden');
+          input.focus();
+          return;
+        }
+
+        // Using a rock-solid global QR API that cannot be blocked locally
+        const encodedText = encodeURIComponent(text);
+        qrImage.src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodedText}`;
+
+        qrImage.onload = function() {
+          qrContainer.classList.remove('hidden');
+          emptyState.classList.add('hidden');
+        };
+      }
+
+      async function downloadQR() {
+        if (!qrImage.src) return;
+        try {
+          // Fetching image to download cleanly on any PC layout
+          const response = await fetch(qrImage.src);
+          const blob = await response.blob();
+          const blobURL = URL.createObjectURL(blob);
+          
+          const link = document.createElement('a');
+          link.href = blobURL;
+          link.download = 'qrcode-' + Date.now() + '.png';
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          URL.revokeObjectURL(blobURL);
+        } catch (error) {
+          alert("Download direct link se try karein, open link in new tab.");
+          window.open(qrImage.src, '_blank');
+        }
+      }
+
+      generateBtn.addEventListener('click', generateQR);
+      downloadBtn.addEventListener('click', downloadQR);
+      input.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter') generateQR();
+      });
+    })();
+  </script>
+</body>
+</html>
